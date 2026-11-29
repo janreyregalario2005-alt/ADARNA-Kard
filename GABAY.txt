@@ -1,0 +1,19 @@
+PAG-HOST NG ADARNA KARD (libre, sa Render.com)
+
+1) Gumawa ng account sa github.com. New repository > "Add file > Upload files" > i-upload ang LAHAT ng file sa folder na ito > Commit.
+2) Gumawa ng account sa render.com (mag-sign in gamit ang GitHub).
+3) New + > Web Service > piliin ang repository > Runtime: Python 3
+   Build Command: pip install -r requirements.txt
+   Start Command: python server.py
+   Instance Type: Free > Create.
+   (O: New + > Blueprint kung gusto, babasahin nito ang render.yaml.)
+4) Pagkatapos ng ilang minuto, may link kang https://adarna-kard.onrender.com — iyon ang ibigay sa lahat.
+
+PAGLALARO
+- Buksan ang link sa bawat phone/laptop. Lahat ay maglalagay ng PAREHONG Room Code (hal. KLASE7A).
+- Facilitator: piliin ang Host. Mga grupo: piliin ang Grupo 1-5.
+- Maaaring maglaro nang sabay ang maraming klase basta magkaiba ang Room Code.
+
+TANDAAN
+- Ang libreng Render ay natutulog kapag walang gumagamit; buksan ang link 1 minuto bago maglaro para magising.
+- Kapag nag-restart ang server, mawawala ang kasalukuyang laro (pasimulan ulit).

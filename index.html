@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fil"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adarna Kard</title>
+<style>
+:root{--bg:#fbf6ea;--fg:#2a2118;--pn:#fff;--bd:#e3d6bb;--ac:#7a3b12;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1610;--fg:#f3e9d6;--pn:#2a2118;--bd:#4a3c2a;--ac:#e8a35c}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px;max-width:900px;margin:auto}
+h1{margin:4px 0;color:var(--ac);font-size:26px}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--ac);color:#fff;cursor:pointer;font-weight:600}
+button.g{background:transparent;color:var(--fg);border:1px solid var(--bd)}
+input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);width:100%;margin:4px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tm{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.sb{display:flex;gap:6px;overflow-x:auto}
+.ch{flex:1;min-width:88px;padding:8px;border:2px solid var(--bd);border-radius:10px;text-align:center;font-size:13px}
+.ch.on{border-color:var(--ac);background:var(--ac);color:#fff}.ch b{font-size:20px;display:block}
+.mid{display:flex;gap:18px;justify-content:center;align-items:center}
+.card{width:78px;height:112px;border-radius:10px;color:#fff;display:inline-flex;flex-direction:column;justify-content:space-between;padding:6px;font-weight:700;border:3px solid #fff;box-shadow:0 2px 6px #0004;vertical-align:top;margin:4px;user-select:none}
+.card .s{font-size:34px;text-align:center}.card small{font-size:11px;line-height:1.1}
+.R{background:#d6453d}.B{background:#2f6fd0}.G{background:#2e9a56}.Y{background:#c98f00}
+.back{background:#5a3a1c;justify-content:center;align-items:center;font-size:12px}
+.hand .card{cursor:pointer}.hand .card.no{opacity:.35;cursor:not-allowed}
+.ov{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
+.ov .pn{max-width:560px;width:100%;margin:0;max-height:90%;overflow:auto}
+.q{font-size:20px;margin:10px 0}.op{padding:6px 0;font-size:18px}
+.ans{font-size:22px;font-weight:800;color:var(--ac);margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.msg{min-height:22px;text-align:center;font-weight:600}
+.ch.me{outline:3px solid #2e9a56}</style></head><body>
+<div id="app"></div>
+<script>
+const C=["R","B","G","Y"],CN={R:"Pula",B:"Asul",G:"Berde",Y:"Dilaw"},S=["★","♥","♦","●"];
+const TY={T:["Tama o Mali",2],M:["Multiple Choice",3],F:["Fill in the Blank",4],I:["Identification",5]};
+// [type, tanong, sagot, (mga pagpipilian)] — puwedeng baguhin ng facilitator
+const Q=[
+["T","Tatlong prinsipe ang anak nina Haring Fernando at Reyna Valeriana.","TAMA"],
+["T","Sa Bundok Tabor matatagpuan ang Ibong Adarna.","TAMA"],
+["T","Si Don Pedro ang bunsong prinsipe.","MALI (si Don Juan)"],
+["T","Pitong awit ang inaawit ng Ibong Adarna.","TAMA"],
+["T","Nagkasakit ang hari dahil sa masamang panaginip.","TAMA"],
+["T","Si Don Diego ang nakahuli sa Ibong Adarna.","MALI (si Don Juan)"],
+["T","Isang ermitanyo ang tumulong kay Don Juan.","TAMA"],
+["T","Si Haring Salermo ang ama ni Maria Blanca.","TAMA"],
+["T","Nagpapalit ng kulay ng balahibo ang ibon sa bawat awit.","TAMA"],
+["T","Si Reyna Valeriana ang asawa ni Haring Fernando.","TAMA"],
+["T","Ang Berbanya ang kaharian ni Haring Salermo.","MALI (kay Haring Fernando)"],
+["T","Si Don Pedro ang pinakamabait na prinsipe.","MALI (si Don Juan)"],
+["T","Ang Ibong Adarna ay isang korido.","TAMA"],
+["T","Nagiging bato ang nahuhulugan ng dumi ng ibon.","TAMA"],
+["T","Walong awit ang inawit ng Ibong Adarna.","MALI (pito)"],
+["T","Si Don Pedro ang panganay na prinsipe.","TAMA"],
+["T","Umalis ang mga prinsipe upang hanapin ang gamot sa sakit ng ama.","TAMA"],
+["T","Isang higante ang tumulong kay Don Juan na mahuli ang ibon.","MALI (ermitanyo)"],
+["T","Ang gamot sa sakit ng hari ay ang awit ng Ibong Adarna.","TAMA"],
+["T","Si Don Juan ay nagbigay ng tinapay sa matanda.","TAMA"],
+["M","Sino ang hari ng Berbanya?","B. Fernando",["A. Salermo","B. Fernando","C. Pedro"]],
+["M","Ilan ang awit ng Ibong Adarna?","C. Pito",["A. Tatlo","B. Lima","C. Pito"]],
+["M","Ano ang ginamit ni Don Juan na panghiwa sa kamay?","A. Labaha",["A. Labaha","B. Sandok","C. Palakol"]],
+["M","Ano ang ibinahagi ni Don Juan sa matanda?","B. Tinapay",["A. Isda","B. Tinapay","C. Prutas"]],
+["M","Saang bundok matatagpuan ang ibon?","C. Bundok Tabor",["A. Makiling","B. Arayat","C. Bundok Tabor"]],
+["M","Ano ang nangyayari sa nahuhulugan ng dumi ng ibon?","A. Nagiging bato",["A. Nagiging bato","B. Natutulog","C. Gumagaling"]],
+["M","Sino ang bunsong prinsipe?","C. Don Juan",["A. Don Pedro","B. Don Diego","C. Don Juan"]],
+["M","Anong uri ng akda ang Ibong Adarna?","B. Korido",["A. Epiko","B. Korido","C. Pabula"]],
+["M","Sino ang ama ni Maria Blanca?","A. Haring Salermo",["A. Haring Salermo","B. Haring Fernando","C. Don Juan"]],
+["M","Ano ang gamot sa sakit ng hari?","B. Awit ng Ibong Adarna",["A. Dayap","B. Awit ng Ibong Adarna","C. Tubig"]],
+["M","Sino ang reyna ng Berbanya?","A. Valeriana",["A. Valeriana","B. Leonora","C. Juana"]],
+["M","Ilan ang anak na prinsipe ng hari?","B. Tatlo",["A. Dalawa","B. Tatlo","C. Apat"]],
+["M","Ano ang piniga ni Don Juan sa sugat niya?","C. Dayap",["A. Suka","B. Asin","C. Dayap"]],
+["M","Sino ang tumulong kay Don Juan na mahuli ang ibon?","A. Ermitanyo",["A. Ermitanyo","B. Higante","C. Hari"]],
+["M","Sino ang nainggit kay Don Juan?","B. Pedro at Diego",["A. Ermitanyo at ibon","B. Pedro at Diego","C. Leonora at Juana"]],
+["M","Ilang pantig ang bawat taludtod ng korido?","A. Walo",["A. Walo","B. Labindalawa","C. Anim"]],
+["M","Ilang taludtod ang bawat saknong ng korido?","C. Apat",["A. Dalawa","B. Tatlo","C. Apat"]],
+["M","Sino ang unang prinsipeng naglakbay?","A. Don Pedro",["A. Don Pedro","B. Don Diego","C. Don Juan"]],
+["M","Sino ang nanaginip nang masama?","B. Haring Fernando",["A. Don Juan","B. Haring Fernando","C. Haring Salermo"]],
+["M","Ilang ulo ang serpiyenteng pinatay ni Don Juan?","B. Pito",["A. Apat","B. Pito","C. Siyam"]],
+["F","Ang ibon ay nakatira sa puno ng ______.","Piedras Platas"],
+["F","Si Haring ______ ang hari ng Berbanya.","Fernando"],
+["F","Ang bunsong prinsipe ay si Don ______.","Juan"],
+["F","Binigyan ni Don Juan ng ______ ang ermitanyo.","Tinapay"],
+["F","Ang kaharian nina Don Juan ay ang ______.","Berbanya"],
+["F","Si Maria Blanca ay anak ni Haring ______.","Salermo"],
+["F","Ang Ibong Adarna ay isang ______ na may walong pantig.","Korido"],
+["F","Ang dumi ng ibon ay nagiging ______.","Bato"],
+["F","Ang panganay na prinsipe ay si Don ______.","Pedro"],
+["F","Ang ikalawang prinsipe ay si Don ______.","Diego"],
+["F","Ang reyna ng Berbanya ay si ______.","Valeriana"],
+["F","Ang ibon ay nasa Bundok ______.","Tabor"],
+["F","Ang gamot sa hari ay ang ______ ng ibon.","Awit"],
+["F","Umaawit ang ibon nang ______ beses.","Pito"],
+["F","Nagkasakit ang hari dahil sa masamang ______.","Panaginip"],
+["F","Ang panghiwa ni Don Juan sa kamay ay ______.","Labaha"],
+["F","Piniga ang dayap sa ______ ni Don Juan.","Sugat"],
+["F","______ ang bilang ng prinsipe sa kuwento.","Tatlo"],
+["F","Ang Reyno de los ______ ay kaharian ni Salermo.","Cristales"],
+["F","Ang tumulong kay Don Juan ay isang matandang ______.","Ermitanyo"],
+["I","Sino ang prinsipeng nakahuli sa Ibong Adarna?","Don Juan"],
+["I","Ano ang kaharian ni Haring Fernando?","Berbanya"],
+["I","Anong ibon ang may pitong awit?","Ibong Adarna"],
+["I","Sino ang nagkasakit dahil sa panaginip?","Haring Fernando"],
+["I","Anong uri ng panitikan ang Ibong Adarna?","Korido"],
+["I","Ilang pantig ang bawat taludtod ng korido?","Walo"],
+["I","Sino ang ama ni Maria Blanca?","Haring Salermo"],
+["I","Ano ang kaharian ni Haring Salermo?","Reyno de los Cristales"],
+["I","Anong bundok ang tahanan ng ibon?","Bundok Tabor"],
+["I","Sino ang dalawang prinsipeng naging bato?","Don Pedro at Don Diego"],
+["I","Sino ang nagturo kay Don Juan kung paano mahuli ang ibon?","Ermitanyo"],
+["I","Ano ang piniga ni Don Juan sa sugat?","Dayap"],
+["I","Sino ang unang prinsipeng naglakbay?","Don Pedro"],
+["I","Sino ang ikalawang prinsipeng naglakbay?","Don Diego"],
+["I","Ano ang ginagawa ng dumi ng ibon sa nahuhulugan?","Ginagawang bato"],
+["I","Sino ang prinsesang anak ni Salermo na tumulong kay Don Juan?","Maria Blanca"],
+["I","Ilang ulo ang serpiyente?","Pito"],
+["I","Sino ang pangunahing tauhan ng kuwento?","Don Juan"],
+["I","Sino ang asawa ni Haring Fernando?","Reyna Valeriana"],
+["I","Ilan ang prinsipeng anak ng hari?","Tatlo"]
+];
+const ACT={K:["Laktaw","Nilalaktawan ang susunod na grupo."],V:["Baliktad","Bumabaliktad ang direksiyon."],D:["Dagdag 2","Bubunot ng 2 ang susunod na grupo at lalaktawan."],P:["Bonus +3","+3 puntos."]};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let ROOM="",ES=null;try{ROOM=localStorage.getItem("room")||""}catch(e){}
+let G=null,role=null,seat=-1,names=["Grupo 1","Grupo 2","Grupo 3","Grupo 4","Grupo 5"];
+try{role=sessionStorage.getItem("r");if(role&&role!="h")seat=+role}catch(e){}
+const $=id=>document.getElementById(id),app=$("app"),host=()=>role=="h";
+const push=()=>fetch("/state?r="+ROOM,{method:"POST",body:JSON.stringify(G)}).catch(()=>{});
+const sync=()=>{push();render()};
+function pick(r){role=r;seat=r=="h"?-1:+r;try{sessionStorage.setItem("r",r)}catch(e){}render()}
+function home(){app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn"><b>Sino ka?</b><p><button onclick="pick('h')">🎙 Facilitator (Host)</button></p><p>O pumili ng grupo:</p><div class="row">${[0,1,2,3,4].map(i=>`<button onclick="pick('${i}')">Grupo ${i+1}</button>`).join("")}</div><p>Room: <b>${ROOM}</b> <button class="g" onclick="ROOM='';render()">Palitan</button></p></div>`}
+function setup(){app.innerHTML=`<h1>🦅 Adarna Kard · Host</h1><div class="pn"><b>Pangalan ng mga Grupo</b>${names.map((n,i)=>`<input id="n${i}" value="${n}">`).join("")}<p>Siguraduhing nakapili na ng grupo ang bawat device bago magsimula.</p><button onclick="start()">Simulan ang Laro</button> <button class="g" onclick="pick(null);role=null;render()">Bumalik</button></div>`}
+function start(){
+ names=[0,1,2,3,4].map(i=>$("n"+i).value.trim()||"Grupo "+(i+1));
+ const d=shuf(Q.map((q,i)=>({q,c:C[i%4],s:S[Math.floor(i/4)%4],id:"n"+i})));
+ C.forEach(c=>["K","K","V","D","P"].forEach((a,k)=>d.push({act:a,c,id:"a"+c+k})));shuf(d);
+ G={pl:names.map((n,i)=>({n,h:d.splice(0,10),p:0})),draw:d,disc:[],top:null,cur:0,dir:1,t:1200,drew:false,open:true,pause:false,q:null,end:false,msg:"Magbaba ng panimulang card (walang tanong)."};
+ sync();
+}
+const fmt=()=>String(Math.floor(G.t/60)).padStart(2,"0")+":"+String(G.t%60).padStart(2,"0");
+const ok=c=>G.open?!c.act:c.act?c.c===G.top.c:(c.c===G.top.c||c.s===G.top.s);
+function cardH(c,i,cls=""){
+ const on=i>=0&&!cls?`onclick="play(${i})"`:"";
+ if(c.act)return `<div class="card ${c.c} ${cls}" ${on}><small>${CN[c.c]}</small><div class="s">⚡</div><small>${ACT[c.act][0]}</small></div>`;
+ return `<div class="card ${c.c} ${cls}" ${on}><small>${CN[c.c]}</small><div class="s">${c.s}</div><small>${TY[c.q[0]][0]} · ${TY[c.q[0]][1]}p</small></div>`;
+}
+function render(){
+ const o=$("ov");o&&o.remove();
+ if(!ROOM)return roomScreen();
+ if(role===null)return home();
+ if(!G)return host()?setup():(app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn">Grupo ${seat+1}: hinihintay ang host na magsimula…</div>`);
+ if(G.end||G.t<=0)return final();
+ const p=G.pl[G.cur],mine=!host()&&seat==G.cur&&!G.q&&!G.pause,can=p.h.some(ok),me=G.pl[seat];
+ app.innerHTML=`<div class="top"><h1>🦅 Adarna Kard</h1><div class="tm" id="tm">${fmt()}</div>
+ ${host()?`<div class="row"><button class="g" onclick="G.pause=!G.pause;sync()">${G.pause?"▶ Ituloy":"⏸ Pause"}</button><button class="g" onclick="if(confirm('Tapusin ang laro?')){G.end=true;sync()}">Tapusin</button></div>`:""}</div>
+ <div class="sb">${G.pl.map((x,i)=>`<div class="ch ${i==G.cur?"on":""} ${i==seat?"me":""}">${x.n}<b>${x.p}</b>${x.h.length} baraha</div>`).join("")}</div>
+ <div class="pn"><div class="mid"><div class="card back">BUNUTAN<br>${G.draw.length}</div>${G.top?cardH(G.top,-1):'<div class="card back">Walang card</div>'}</div>
+ <p class="msg">${G.pause?"⏸ Naka-pause":"Turn ni "+p.n+" — "+G.msg}</p>
+ <div class="row" style="justify-content:center">${mine&&!G.open&&!can?`<button onclick="${G.drew?"adv()":"drawBtn()"}">${G.drew?"Pasa":"Walang tugma — Bumunot"}</button>`:""}</div></div>
+ ${host()?`<div class="pn">🎙 Facilitator: ihahatol mo ang mga sagot dito.</div>`:`<div class="pn"><b>Hawak ng ${me.n}</b>${mine?" — turn ninyo!":""}<div class="hand">${me.h.map((c,i)=>cardH(c,i,mine&&ok(c)?"":"no")).join("")}</div></div>`}`;
+ if(G.q)showQ();
+}
+function take(n=1){const h=G.pl[G.cur].h;for(let k=0;k<n;k++){if(!G.draw.length)G.draw=shuf(G.disc.splice(0));if(G.draw.length)h.push(G.draw.pop())}}
+function drawBtn(){if(seat!=G.cur)return;take();G.drew=true;G.msg=G.pl[G.cur].h.some(ok)?"Tugma ang nabunot! Maaari itong ibaba.":"Hindi tugma. Pasa na.";sync()}
+function adv(skip=0){const n=G.pl.length;G.drew=false;G.cur=((G.cur+G.dir*(1+skip))%n+n)%n;if(!G.pl[G.cur].h.length)take(5);G.open=false;sync()}
+function put(c){const p=G.pl[G.cur];p.h=p.h.filter(x=>x.id!==c.id);if(G.top)G.disc.push(G.top);G.top=c}
+function play(i){
+ if(host()||G.pause||G.end||G.q||seat!=G.cur)return;const c=G.pl[seat].h[i];if(!ok(c))return;
+ if(c.act){put(c);const a=c.act,p=G.pl[G.cur];let sk=0,m=`${p.n}: ${ACT[a][0]}!`;
+  if(a=="K")sk=1;if(a=="V"){G.dir*=-1;m+=" Baliktad na ang direksiyon."}
+  if(a=="P")p.p+=3;
+  if(a=="D"){const n=G.pl.length,nx=((G.cur+G.dir)%n+n)%n,s=G.cur;G.cur=nx;take(2);G.cur=s;sk=1;m+=` Bumunot ng 2 si ${G.pl[nx].n}.`}
+  G.msg=m;adv(sk);return}
+ if(G.open){put(c);G.msg=`Panimulang card ni ${G.pl[G.cur].n}.`;adv();return}
+ G.q=c;sync();
+}
+function showQ(){
+ const [t,q,a,o]=G.q.q,d=document.createElement("div");d.className="ov";d.id="ov";
+ d.innerHTML=`<div class="pn"><b>${G.pl[G.cur].n}</b> · ${TY[t][0]} · <b>${TY[t][1]} puntos</b><div class="q">${q}</div>${o?o.map(x=>`<div class="op">${x}</div>`).join(""):""}
+ ${host()?`<div class="ans">Sagot: ${a}</div><div class="row"><button onclick="judge(true)">✔ Tama</button><button style="background:#b3382f" onclick="judge(false)">✘ Mali</button></div>`:`<p class="msg">Sagutin nang malakas. Hinihintay ang hatol ng facilitator…</p>`}</div>`;
+ document.body.appendChild(d);
+}
+function judge(r){
+ if(!host()||!G.q)return;const c=G.q,p=G.pl[G.cur];G.q=null;
+ if(r){const pts=TY[c.q[0]][1];put(c);p.p+=pts;G.msg=`✔ ${p.n} +${pts} puntos!`}
+ else{take();G.msg=`✘ Mali ang ${p.n}. Bumunot ng 1 baraha.`}
+ adv();
+}
+function final(){
+ const r=[...G.pl].sort((a,b)=>b.p-a.p),tie=r[0].p==r[1].p;
+ app.innerHTML=`<h1>🏆 Tapos na ang Laro!</h1><div class="pn"><h2>${tie?"Tabla! Tie-break ayon sa facilitator":"Panalo: "+r[0].n+"!"}</h2>${r.map((x,i)=>`<p><b>${i+1}. ${x.n}</b> — ${x.p} puntos</p>`).join("")}${host()?`<button onclick="G=null;push();render()">Bagong Laro</button>`:""}</div>`;
+}
+setInterval(()=>{if(!G||G.end||G.pause||G.q)return;G.t--;if(G.t<=0){G.end=true;host()&&push();render()}else $("tm")&&($("tm").textContent=fmt())},1000);
+function conn(){if(ES)ES.close();if(ROOM){ES=new EventSource("/events?r="+ROOM);ES.onmessage=e=>{G=JSON.parse(e.data);render()}}}
+function roomScreen(){app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn"><b>Room Code</b><p>Ang facilitator at lahat ng grupo ay maglalagay ng parehong code (hal. KLASE7A).</p><input id="rm" placeholder="KLASE7A" value="${ROOM}" maxlength="12"><button onclick="setRoom()">Pumasok</button></div>`}
+function setRoom(){const v=$("rm").value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);if(!v)return;ROOM=v;try{localStorage.setItem("room",v)}catch(e){}G=null;role=null;seat=-1;try{sessionStorage.removeItem("r")}catch(e){}conn();render()}
+conn();
+render();
+</script></body></html>
