@@ -3,12 +3,21 @@ import http.server, socketserver, json, queue, os, re, threading
 from urllib.parse import urlparse, parse_qs
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", 8000))
-rooms = {}  # code -> {"state": str, "clients": [queue]}
+rooms = {}  # code -> {"state","clients","chat","off"}
 lock = threading.Lock()
 
 def room_of(path):
     r = re.sub(r"[^A-Z0-9]", "", parse_qs(urlparse(path).query).get("r", [""])[0].upper())[:12]
     return r or None
+
+def get_room(r):
+    if r not in rooms and len(rooms) >= 300: rooms.pop(next(iter(rooms)))
+    return rooms.setdefault(r, {"state": "null", "clients": [], "chat": [], "off": False})
+
+def chat_json(R): return json.dumps({"m": R["chat"], "off": R["off"]}, ensure_ascii=False)
+
+def bc(R, kind, data):
+    for q in R["clients"]: q.put((kind, data))
 
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -24,12 +33,13 @@ class H(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             q = queue.Queue()
             with lock:
-                if r not in rooms and len(rooms) >= 300: rooms.pop(next(iter(rooms)))
-                R = rooms.setdefault(r, {"state": "null", "clients": []})
-                R["clients"].append(q); q.put(R["state"])
+                R = get_room(r)
+                R["clients"].append(q); q.put(("m", R["state"])); q.put(("chat", chat_json(R)))
             try:
                 while True:
-                    try: msg = "data: " + q.get(timeout=15) + "\n\n"
+                    try:
+                        k, d = q.get(timeout=15)
+                        msg = ("event: chat\n" if k == "chat" else "") + "data: " + d + "\n\n"
                     except queue.Empty: msg = ": ping\n\n"
                     self.wfile.write(msg.encode()); self.wfile.flush()
             except Exception: pass
@@ -43,16 +53,30 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers(); self.wfile.write(data)
     def do_POST(self):
-        r = room_of(self.path)
+        p = urlparse(self.path).path; r = room_of(self.path)
         n = int(self.headers.get("Content-Length", 0))
         if not r or n > 300000: return self.send_error(400)
-        try: s = json.dumps(json.loads(self.rfile.read(n).decode()), ensure_ascii=False)
+        body = self.rfile.read(n).decode()
+        try: data = json.loads(body)
         except Exception: return self.send_error(400)
+        code = 204
         with lock:
-            R = rooms.setdefault(r, {"state": "null", "clients": []})
-            R["state"] = s
-            for q in R["clients"]: q.put(s)
-        self.send_response(204); self.end_headers()
+            R = get_room(r)
+            if p == "/state":
+                s = json.dumps(data, ensure_ascii=False); R["state"] = s; bc(R, "m", s)
+            elif p == "/chat":
+                name = str(data.get("n", ""))[:20]; text = str(data.get("t", "")).strip()[:120]
+                if R["off"]: code = 403
+                elif text:
+                    R["chat"] = (R["chat"] + [{"n": name, "t": text}])[-60:]; bc(R, "chat", chat_json(R))
+            elif p == "/chatctl":
+                a = data.get("a")
+                if a == "off": R["off"] = True
+                elif a == "on": R["off"] = False
+                elif a == "clear": R["chat"] = []
+                bc(R, "chat", chat_json(R))
+            else: code = 404
+        self.send_response(code); self.end_headers()
 
 class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
