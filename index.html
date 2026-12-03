@@ -22,7 +22,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);back
 .card .s{font-size:34px;text-align:center}.card small{font-size:11px;line-height:1.1}
 .R{background:#d6453d}.B{background:#2f6fd0}.G{background:#2e9a56}.Y{background:#c98f00}
 .back{background:#5a3a1c;justify-content:center;align-items:center;font-size:12px}
-.hand .card{cursor:pointer}.hand .card.no{opacity:.55;cursor:not-allowed}
+.hand .card{cursor:pointer}.hand .card.no{opacity:1;filter:brightness(.5) saturate(.6);cursor:not-allowed}
 .ov{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
 .ov .pn{max-width:560px;width:100%;margin:0;max-height:90%;overflow:auto}
 .q{font-size:20px;margin:10px 0}.op{padding:6px 0;font-size:18px}
@@ -219,11 +219,11 @@ function render(){
  const p=G.pl[G.cur],mine=!host()&&seat==G.cur&&!G.q&&!G.wc&&!G.pause,can=p.h.some(ok),me=G.pl[seat];
  app.innerHTML=`<div class="top"><h1>🦅 Adarna Kard</h1><div class="tm" id="tm">${fmt()}</div>
  ${host()?`<div class="row"><button class="g" onclick="G.pause=!G.pause;sync()">${G.pause?"▶ Ituloy":"⏸ Pause"}</button><button class="g" onclick="rm()">🚫 Alisin ang grupo</button><button class="g" onclick="if(confirm('Laktawan ang turn ni '+G.pl[G.cur].n+'?')){G.q=null;G.ans=null;G.wc=0;adv()}">⏭ Laktawan</button><button class="g" onclick="if(confirm('Tapusin ang laro?')){G.end=true;sync()}">Tapusin</button></div>`:""}</div>
- <div class="opp">${G.pl.map((x,i)=>x.off||i==seat?"":seatH(x,i)).join("")}</div>
- <div class="tbl"><div class="mid"><div class="card back"><span class="bn">${G.draw.length}</span></div>${G.top?`<div class="${G.top.id!==lt?"land":""}">${cardH(G.top,-1)}</div>`:'<div class="card" style="border:2px dashed #fffa;background:#0005"></div>'}</div>
+ <div class="sb">${G.pl.map((x,i)=>x.off?"":`<div class="ch ${i==G.cur?"on":""} ${i==seat?"me":""}">${x.n}<b>${x.p}</b>${x.h.length} baraha</div>`).join("")}</div>
+ <div class="pn"><div class="mid"><div class="card back"><span class="bn">${G.draw.length}</span></div>${G.top?`<div class="${G.top.id!==lt?"land":""}">${cardH(G.top,-1)}</div>`:'<div class="card" style="border:2px dashed #fffa;background:#0005"></div>'}</div>
  <p class="msg">${G.pause?"⏸ Naka-pause":"Turn ni "+p.n+" — "+G.msg}</p>
  <div class="row" style="justify-content:center">${mine&&!G.open&&!can?`<button onclick="${G.drew?"adv()":"drawBtn()"}">${G.drew?"Pasa":"Walang tugma — Bumunot"}</button>`:""}</div></div>
- ${host()?`<div class="pn">🎙 Facilitator: ihahatol mo ang mga sagot dito.</div>`:`<div class="mybar ${seat==G.cur?"tn":""}"><b>${esc(me.n)}</b> · ${me.p} puntos · ${me.h.length} baraha${mine?" — turn ninyo!":""}</div><div class="hand fan">${me.h.map((c,i)=>cardH(c,i,mine&&ok(c)?"":"no")).join("")}</div>`}`;
+ ${host()?`<div class="pn">🎙 Facilitator: ihahatol mo ang mga sagot dito.</div>`:`<div class="pn"><b>Hawak ng ${me.n}</b>${mine?" — turn ninyo!":""}<div class="hand">${me.h.map((c,i)=>cardH(c,i,mine&&ok(c)?"":"no")).join("")}</div></div>`}`;
  lt=G.top?G.top.id:null;
  if(G.q)showQ();else if(G.wc)showW();
 }
