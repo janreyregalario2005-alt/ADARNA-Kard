@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fil"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Adarna Kard</title>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#7a3b12"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Adarna Kard"><title>Adarna Kard</title>
 <style>
 :root{--bg:#fbf6ea;--fg:#2a2118;--pn:#fff;--bd:#e3d6bb;--ac:#7a3b12;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1610;--fg:#f3e9d6;--pn:#2a2118;--bd:#4a3c2a;--ac:#e8a35c}}
@@ -187,18 +187,24 @@ let ROOM="",ES=null;try{ROOM=localStorage.getItem("room")||""}catch(e){}
 let G=null,role=null,seat=-1,names=["Grupo 1","Grupo 2","Grupo 3","Grupo 4","Grupo 5"];
 try{role=sessionStorage.getItem("r");if(role&&role!="h")seat=+role}catch(e){}
 const $=id=>document.getElementById(id),app=$("app"),host=()=>role=="h";
-const push=()=>fetch("/state?r="+ROOM,{method:"POST",body:JSON.stringify(G)}).catch(()=>{});
-const sync=()=>{push();render()};
+const push=()=>{if(role=="L"){try{localStorage.setItem("al",JSON.stringify(G))}catch(e){}return}fetch("/state?r="+ROOM,{method:"POST",body:JSON.stringify(G)}).catch(()=>{})};
+const sync=()=>{push();if(LOC())fx();render()};
 function pick(r){role=r;seat=r=="h"?-1:+r;try{sessionStorage.setItem("r",r)}catch(e){}render()}
-function home(){app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn"><b>Sino ka?</b><p><button onclick="pick('h')">🎙 Facilitator (Host)</button></p><p>O pumili ng grupo:</p><div class="row">${[0,1,2,3,4].map(i=>`<button onclick="pick('${i}')">Grupo ${i+1}</button>`).join("")}</div><p>Room: <b>${ROOM}</b> <button class="g" onclick="ROOM='';render()">Palitan</button></p></div>`}
+function home(){app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn"><b>Sino ka?</b><p><button onclick="pick('h')">🎙 Facilitator (Host)</button></p><p>O pumili ng grupo:</p><div class="row">${[0,1,2,3,4].map(i=>`<button onclick="pick('${i}')">Grupo ${i+1}</button>`).join("")}</div><p>Room: <b>${ROOM}</b> <button class="g" onclick="ROOM='';render()">Palitan</button></p><p><button class="g" onclick="lstart()">📴 Isang device (offline)</button></p></div>`}
+const LOC=()=>role=="L";
+function lstart(){let s=null;try{s=JSON.parse(localStorage.getItem("al"))}catch(e){}
+ if(ES){ES.close();ES=null}role="L";ROOM="LOCAL";seat=0;
+ G=(s&&!s.end&&s.t>0&&confirm("May naunang laro na hindi pa tapos. Ituloy?"))?s:null;render()}
+function leave(){role=null;seat=-1;G=null;try{sessionStorage.removeItem("r");ROOM=localStorage.getItem("room")||""}catch(e){ROOM=""}conn();render()}
+function back(){if(LOC())leave();else{role=null;render()}}
 let mins=20;
-function setup(){for(let i=0;i<5;i++){const e=$("n"+i);if(e)names[i]=e.value}app.innerHTML=`<h1>🦅 Adarna Kard · Host</h1><div class="pn"><b>Pangalan ng mga Grupo</b>${names.map((n,i)=>`<input id="n${i}" value="${n}">`).join("")}<p>Iwanang <b>blangko</b> ang pangalan ng grupong walang kalahok (kailangan ng hindi bababa sa 2 grupo).</p><p>Oras ng laro: ${[20,15,10].map(m=>`<button class="${m==mins?"":"g"}" onclick="mins=${m};setup()">${m} min</button>`).join(" ")}</p><button onclick="start()">Simulan ang Laro</button> <button class="g" onclick="pick(null);role=null;render()">Bumalik</button></div>`}
+function setup(){for(let i=0;i<5;i++){const e=$("n"+i);if(e)names[i]=e.value}app.innerHTML=`<h1>🦅 Adarna Kard · Host</h1><div class="pn"><b>Pangalan ng mga Grupo</b>${names.map((n,i)=>`<input id="n${i}" value="${n}">`).join("")}<p>Iwanang <b>blangko</b> ang pangalan ng grupong walang kalahok (kailangan ng hindi bababa sa 2 grupo).</p><p>Oras ng laro: ${[20,15,10].map(m=>`<button class="${m==mins?"":"g"}" onclick="mins=${m};setup()">${m} min</button>`).join(" ")}</p><button onclick="start()">Simulan ang Laro</button> <button class="g" onclick="back()">Bumalik</button></div>`}
 function start(){
  const act=[0,1,2,3,4].map(i=>$("n"+i).value.trim());if(act.filter(Boolean).length<2){alert("Kailangan ng hindi bababa sa 2 grupo.");return}
  names=act.map((n,i)=>n||"Grupo "+(i+1));
  const d=shuf(Q.map((q,i)=>({q,c:q[4],s:q[5],id:"n"+i})));
  C.forEach(c=>["K","V","D","P","W"].forEach((a,k)=>d.push({act:a,c,id:"a"+c+k})));shuf(d);
- G={pl:names.map((n,i)=>({n,off:!act[i],h:act[i]?d.splice(0,10):[],p:0})),draw:d,disc:[],top:null,cur:act.findIndex(Boolean),dir:1,t:mins*60,drew:false,open:true,pause:false,q:null,end:false,msg:"Magbaba ng panimulang card (walang tanong)."};
+ G={pl:names.map((n,i)=>({n,off:!act[i],h:act[i]?d.splice(0,10):[],p:0})),draw:d,disc:[],top:null,cur:act.findIndex(Boolean),dir:1,t:mins*60,drew:false,open:true,pause:false,q:null,end:false,msg:"Magbaba ng panimulang card (walang tanong)."};if(role=="L")G.hid=1;
  sync();
 }
 const fmt=()=>String(Math.floor(G.t/60)).padStart(2,"0")+":"+String(G.t%60).padStart(2,"0");
@@ -211,14 +217,15 @@ function cardH(c,i,cls=""){
 let lt=null;
 const seatH=(x,i)=>{const n=Math.min(x.h.length,8);return `<div class="st ${i==G.cur?"tn":""}"><div class="sn2">${esc(x.n)}</div><div class="bk" style="width:${22+Math.max(0,n-1)*6}px">${Array.from({length:n},(_,k)=>`<i class="bc" style="left:${k*6}px"></i>`).join("")}</div><div class="sp2"><b>${x.p}</b> pts · ${x.h.length}</div></div>`};
 function render(){
- const o=$("ov");o&&o.remove();{const c=$("cb");if(c)c.style.display=(ROOM&&role!==null)?"flex":"none";if(!ROOM||role===null){cop=false;const p=$("cp");if(p)p.style.display="none"}}
+ const o=$("ov");o&&o.remove();{const c=$("cb");if(c)c.style.display=(ROOM&&role!==null&&role!="L")?"flex":"none";if(!ROOM||role===null){cop=false;const p=$("cp");if(p)p.style.display="none"}}
  if(!ROOM)return roomScreen();
  if(role===null)return home();
- if(!G)return host()?setup():(app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn">Grupo ${seat+1}: hinihintay ang host na magsimula…</div>`);
+ if(!G)return host()||LOC()?setup():(app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn">Grupo ${seat+1}: hinihintay ang host na magsimula…</div>`);
  if(G.end||G.t<=0)return final();
+ if(LOC()){seat=G.cur;if(G.hid){app.innerHTML=`<div class="top"><h1>🦅 Adarna Kard</h1><div class="tm" id="tm">${fmt()}</div></div><div class="pn" style="text-align:center"><p>${esc(G.msg)}</p><h2>Ipasa ang device kay<br><b>${esc(G.pl[G.cur].n)}</b></h2><p>Huwag silipin ng ibang grupo ang baraha.</p><button onclick="G.hid=0;render()">Handa na ako</button></div>`;return}}
  const p=G.pl[G.cur],mine=!host()&&seat==G.cur&&!G.q&&!G.wc&&!G.pause,can=p.h.some(ok),me=G.pl[seat];
  app.innerHTML=`<div class="top"><h1>🦅 Adarna Kard</h1><div class="tm" id="tm">${fmt()}</div>
- ${host()?`<div class="row"><button class="g" onclick="G.pause=!G.pause;sync()">${G.pause?"▶ Ituloy":"⏸ Pause"}</button><button class="g" onclick="rm()">🚫 Alisin ang grupo</button><button class="g" onclick="if(confirm('Laktawan ang turn ni '+G.pl[G.cur].n+'?')){G.q=null;G.ans=null;G.wc=0;adv()}">⏭ Laktawan</button><button class="g" onclick="if(confirm('Tapusin ang laro?')){G.end=true;sync()}">Tapusin</button></div>`:""}</div>
+ ${host()||LOC()?`<div class="row"><button class="g" onclick="G.pause=!G.pause;sync()">${G.pause?"▶ Ituloy":"⏸ Pause"}</button><button class="g" onclick="rm()">🚫 Alisin ang grupo</button><button class="g" onclick="if(confirm('Laktawan ang turn ni '+G.pl[G.cur].n+'?')){G.q=null;G.ans=null;G.qr=0;G.wc=0;adv()}">⏭ Laktawan</button><button class="g" onclick="if(confirm('Tapusin ang laro?')){G.end=true;sync()}">Tapusin</button></div>`:""}</div>
  <div class="sb">${G.pl.map((x,i)=>x.off?"":`<div class="ch ${i==G.cur?"on":""} ${i==seat?"me":""}">${x.n}<b>${x.p}</b>${x.h.length} baraha</div>`).join("")}</div>
  <div class="pn"><div class="mid"><div class="card back"><span class="bn">${G.draw.length}</span></div>${G.top?`<div class="${G.top.id!==lt?"land":""}">${cardH(G.top,-1)}</div>`:'<div class="card" style="border:2px dashed #fffa;background:#0005"></div>'}</div>
  <p class="msg">${G.pause?"⏸ Naka-pause":"Turn ni "+p.n+" — "+G.msg}</p>
@@ -229,7 +236,7 @@ function render(){
 }
 function take(n=1){const h=G.pl[G.cur].h;for(let k=0;k<n;k++){if(!G.draw.length)G.draw=shuf(G.disc.splice(0));if(G.draw.length)h.push(G.draw.pop())}}
 function drawBtn(){if(seat!=G.cur)return;take();G.drew=true;G.msg=G.pl[G.cur].h.some(ok)?"Tugma ang nabunot! Maaari itong ibaba.":"Hindi tugma. Pasa na.";sync()}
-function adv(skip=0){const n=G.pl.length;G.drew=false;let k=1+skip;while(k>0){G.cur=(G.cur+G.dir+n)%n;if(!G.pl[G.cur].off)k--}if(!G.pl[G.cur].h.length)take(5);G.open=false;sync()}
+function adv(skip=0){const n=G.pl.length;G.drew=false;let k=1+skip;while(k>0){G.cur=(G.cur+G.dir+n)%n;if(!G.pl[G.cur].off)k--}if(!G.pl[G.cur].h.length)take(5);G.open=false;if(LOC())G.hid=1;sync()}
 function put(c){const p=G.pl[G.cur];p.h=p.h.filter(x=>x.id!==c.id);if(G.top)G.disc.push(G.top);G.top=c}
 function play(i){
  if(host()||G.pause||G.end||G.q||G.wc||seat!=G.cur)return;const c=G.pl[seat].h[i];if(!ok(c))return;
@@ -250,8 +257,8 @@ function chk(){const [t,q,a]=G.q.q,u=G.ans;if(u==null)return null;
 function sub(v){if(host()||seat!=G.cur||!G.q||G.ans!=null)return;G.ans=v;const t=G.q.q[0];if(t=="T"||t=="M"){resolve(chk());return}sync()}
 function subT(){const v=$("ai").value.trim();if(v)sub(v)}
 function showQ(){
- const [t,q,a,o]=G.q.q,d=document.createElement("div"),h=host(),mine=!h&&seat==G.cur,u=G.ans;d.className="ov";d.id="ov";let b="";
- if(h){const s=chk();b=`<div class="ans">Sagot: ${a}</div><p>Sagot ng grupo: <b>${u==null?"(wala pa)":u}</b> ${s==null?"":s?"✔ mukhang tama":"✘ mukhang mali"}</p><div class="row"><button onclick="judge(true)">✔ Tama</button><button style="background:#b3382f" onclick="judge(false)">✘ Mali</button></div>`}
+ const [t,q,a,o]=G.q.q,d=document.createElement("div"),h=host()||LOC(),mine=!h&&seat==G.cur,u=G.ans;d.className="ov";d.id="ov";let b="";
+ if(LOC()){b=G.qr?`<div class="ans">Sagot: ${a}</div><div class="row"><button onclick="judge(true)">✔ Tama</button><button style="background:#b3382f" onclick="judge(false)">✘ Mali</button></div>`:`<button onclick="G.qr=1;render()">Ipakita ang sagot</button>`}else if(h){const s=chk();b=`<div class="ans">Sagot: ${a}</div><p>Sagot ng grupo: <b>${u==null?"(wala pa)":u}</b> ${s==null?"":s?"✔ mukhang tama":"✘ mukhang mali"}</p><div class="row"><button onclick="judge(true)">✔ Tama</button><button style="background:#b3382f" onclick="judge(false)">✘ Mali</button></div>`}
  else if(mine&&u==null){
   if(t=="T")b=`<div class="row"><button onclick="sub('TAMA')">TAMA</button><button onclick="sub('MALI')">MALI</button></div>`;
   else if(t=="M")b=`<div class="row">${o.map(x=>`<button onclick="sub('${x[0]}')">${x}</button>`).join("")}</div>`;
@@ -260,22 +267,22 @@ function showQ(){
  d.innerHTML=`<div class="pn"><b>${G.pl[G.cur].n}</b> · ${TY[t][0]} · <b>${TY[t][1]} puntos</b><div class="q">${q}</div>${o&&!(mine&&u==null)?o.map(x=>`<div class="op">${x}</div>`).join(""):""}${b}</div>`;
  document.body.appendChild(d);
 }
-function resolve(r){const c=G.q,p=G.pl[G.cur],u=G.ans,w=u!=null?`“${u}” `:"";G.q=null;G.ans=null;
+function resolve(r){const c=G.q,p=G.pl[G.cur],u=G.ans,w=u!=null?`“${u}” `:"";G.q=null;G.ans=null;G.qr=0;
  if(r){const pts=TY[c.q[0]][1];put(c);p.p+=pts;G.msg=`✔ ${p.n}: ${w}ay TAMA! +${pts} puntos`}
  else{take();G.msg=`✘ ${p.n}: ${w}ay MALI. Bumunot ng 1 baraha.`}
  adv()}
 function rm(){const a=G.pl.map((x,i)=>x.off?"":(i+1)+". "+x.n).filter(Boolean).join("\n");const i=+prompt("Aling grupo ang aalisin sa laro? I-type ang numero:\n"+a)-1;
  if(!(i>=0&&i<5)||G.pl[i].off)return;if(G.pl.filter(x=>!x.off).length<=2){alert("Kailangan ng hindi bababa sa 2 grupo.");return}
- G.disc.push(...G.pl[i].h);G.pl[i].h=[];G.pl[i].off=true;G.msg=G.pl[i].n+" ay inalis sa laro.";if(G.cur==i){G.q=null;G.ans=null;G.wc=0;adv()}else sync()}
+ G.disc.push(...G.pl[i].h);G.pl[i].h=[];G.pl[i].off=true;G.msg=G.pl[i].n+" ay inalis sa laro.";if(G.cur==i){G.q=null;G.ans=null;G.qr=0;G.wc=0;adv()}else sync()}
 function showW(){const d=document.createElement("div"),m=!host()&&seat==G.cur;d.className="ov";d.id="ov";
  d.innerHTML=`<div class="pn"><b>${G.pl[G.cur].n}</b> · Ibong Adarna<div class="q">Pumili ng bagong kulay</div>${m?`<div class="row">${C.map(c=>`<button class="${c}" onclick="pickc('${c}')">${CN[c]}</button>`).join("")}</div>`:`<p class="msg">Pumipili ng kulay ang ${G.pl[G.cur].n}…</p>`}</div>`;document.body.appendChild(d)}
 function pickc(c){if(host()||seat!=G.cur||!G.wc)return;G.top={...G.top,c};G.wc=0;G.msg=`${G.pl[G.cur].n} ay pumili ng ${CN[c]}.`;adv()}
-function judge(r){if(host()&&G.q)resolve(r)}
+function judge(r){if((host()||LOC())&&G.q)resolve(r)}
 function final(){
  const r=[...G.pl].filter(x=>!x.off).sort((a,b)=>b.p-a.p),tie=r[0].p==r[1].p;
- app.innerHTML=`<h1>🏆 Tapos na ang Laro!</h1><div class="pn"><h2>${tie?"Tabla! Tie-break ayon sa facilitator":"Panalo: "+r[0].n+"!"}</h2>${r.map((x,i)=>`<p><b>${i+1}. ${x.n}</b> — ${x.p} puntos</p>`).join("")}${host()?`<button onclick="G=null;push();render()">Bagong Laro</button>`:""}</div>`;
+ app.innerHTML=`<h1>🏆 Tapos na ang Laro!</h1><div class="pn"><h2>${tie?"Tabla! Tie-break ayon sa facilitator":"Panalo: "+r[0].n+"!"}</h2>${r.map((x,i)=>`<p><b>${i+1}. ${x.n}</b> — ${x.p} puntos</p>`).join("")}${host()||LOC()?`<button onclick="G=null;push();render()">Bagong Laro</button>`:""}</div>`;
 }
-setInterval(()=>{if(!G||G.end||G.pause)return;G.t--;if(G.t<=0){G.end=true;host()&&push();render()}else $("tm")&&($("tm").textContent=fmt())},1000);
+setInterval(()=>{if(!G||G.end||G.pause)return;G.t--;if(G.t<=0){G.end=true;(host()||LOC())&&push();render()}else $("tm")&&($("tm").textContent=fmt())},1000);
 let AC=null,MG=null,SG=null,musicOn=false,mt=null,nt=0,bar=0,stp=0,lm="",lc=-1;
 const CH=[[130.8,261.6,329.6,392,523.3,392,329.6,261.6],[110,220,261.6,329.6,440,329.6,261.6,220],[87.3,174.6,220,261.6,349.2,261.6,220,174.6],[98,196,246.9,293.7,392,293.7,246.9,196]],PE=[523.3,587.3,659.3,784,880];
 function ac(){if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;AC=new A();MG=AC.createGain();MG.gain.value=.65;MG.connect(AC.destination);SG=AC.createGain();SG.gain.value=1;SG.connect(AC.destination)}if(AC.state=="suspended")AC.resume();return AC}
@@ -309,11 +316,12 @@ function snd(q){const i=$("ci_"),t=(q||i.value).trim();if(!t||(CHT.off&&!host())
  fetch("/chat?r="+ROOM,{method:"POST",body:JSON.stringify({n,t})}).catch(()=>{});i.value=""}
 function cc(a){fetch("/chatctl?r="+ROOM,{method:"POST",body:JSON.stringify({a})}).catch(()=>{})}
 function conn(){if(ES)ES.close();if(ROOM){ES=new EventSource("/events?r="+ROOM);ES.onmessage=e=>{G=JSON.parse(e.data);fx();render()};ES.addEventListener("chat",e=>{CHT=JSON.parse(e.data);chatR()})}}
-function roomScreen(){app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn"><b>Room Code</b><p>Ang facilitator at lahat ng grupo ay maglalagay ng parehong code (hal. KLASE7A).</p><input id="rm" placeholder="KLASE7A" value="${ROOM}" maxlength="12"><button onclick="setRoom()">Pumasok</button></div>`}
+function roomScreen(){app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn"><b>Room Code</b><p>Ang facilitator at lahat ng grupo ay maglalagay ng parehong code (hal. KLASE7A).</p><input id="rm" placeholder="KLASE7A" value="${ROOM}" maxlength="12"><button onclick="setRoom()">Pumasok</button></div><div class="pn"><b>Walang internet o iisang device lang?</b><p><button class="g" onclick="lstart()">📴 Isang device (offline)</button></p><small>Para gumana kahit walang signal sa iPhone: Share ▸ Add to Home Screen, at buksan ito nang isang beses na may internet.</small></div>`}
 function setRoom(){const v=$("rm").value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);if(!v)return;ROOM=v;try{localStorage.setItem("room",v)}catch(e){}G=null;role=null;seat=-1;try{sessionStorage.removeItem("r")}catch(e){}conn();render()}
 (function(){function sc(){const s=$("scene"),H=Math.max(innerHeight,innerWidth/1.5),W=H*1.5;s.style.width=W+"px";s.style.height=H+"px";s.style.setProperty("--pan",Math.min(0,innerWidth-W)+"px")}
  addEventListener("resize",sc);sc();const k=$("sky"),cl=["#4caf50","#7cb342","#2e7d32","#9ccc65"];
  for(let i=0;i<12;i++){const l=document.createElement("i");l.className="lf";l.style.left=(Math.random()*100)+"%";l.style.animationDuration=(9+Math.random()*9)+"s";l.style.animationDelay=(-Math.random()*18)+"s";l.style.background=cl[i%4];k.appendChild(l)}})();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 conn();
 render();
 </script></body></html>
