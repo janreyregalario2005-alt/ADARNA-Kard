@@ -97,14 +97,14 @@ input{background:#0008;color:#fff;border-color:#c9a24a99}button.g{background:rgb
 .scr{display:none;flex-direction:column;align-items:center;width:min(88vw,420px);position:relative;z-index:2}
 .rod{width:calc(100% + 28px);height:24px;border-radius:12px;background:linear-gradient(#5a3410,#c4863a 45%,#5a3410);box-shadow:0 4px 10px #0007;z-index:2}
 .par{width:100%;max-height:0;overflow:hidden;transition:max-height 2.6s ease-in-out;background:linear-gradient(90deg,#d6b172,#f6e3b3 18%,#f6e3b3 82%,#d6b172);box-shadow:0 6px 18px #0006}
-.scr.open .par{max-height:380px}.pc{padding:30px 16px 26px;text-align:center;color:#5a3a1c}.bd{font-size:44px}
-.tt{font-size:clamp(34px,10vw,54px);font-weight:700;font-style:italic;margin:6px 0 18px;text-shadow:0 2px 0 #fff8,0 0 12px rgba(200,140,40,.5)}
+.scr.open .par{max-height:min(86vh,680px)}.pc{padding:20px 18px 22px;text-align:center;color:#5a3a1c;max-height:min(86vh,680px);overflow-y:auto}.bd{font-size:34px}.bu{font-family:Georgia,"Times New Roman",serif;font-size:clamp(12.5px,3.5vw,15px);line-height:1.5;text-align:justify;margin:0 0 10px;color:#4a2f14}
+.tt{font-size:clamp(34px,10vw,54px);font-weight:700;font-style:italic;margin:2px 0 12px;text-shadow:0 2px 0 #fff8,0 0 12px rgba(200,140,40,.5)}
 .nx{display:none;opacity:0;animation:nxin .9s ease forwards}@keyframes nxin{to{opacity:1}}
 </style></head><body>
 <div id="intro"><button id="isk" onclick="introEnd()">Laktawan ⏭</button>
 <div class="is sp" style="display:block"><h1>🦅 Adarna Kard</h1><p>May tunog ang pambungad.</p><button onclick="intro(1)">Pindutin para magsimula 🔊</button><p><button class="g" onclick="intro(0)">Walang tunog</button></p></div>
 <div class="is names"></div>
-<div class="scr"><div class="rod"></div><div class="par"><div class="pc"><div class="bd">🦅</div><div class="tt">Adarna Kard</div><button class="nx" onclick="introEnd()">Next ➤</button></div></div><div class="rod"></div></div>
+<div class="scr"><div class="rod"></div><div class="par"><div class="pc"><div class="bd">🦅</div><div class="tt">Adarna Kard</div><p class="bu">Ang Ibong Adarna ay isang kilalang korido tungkol kay Haring Fernando ng Berbanya, na nagkasakit at ang tanging lunas ay ang awit ng mahiwagang Ibong Adarna. Hinanap ito ng tatlong prinsipe, sina Don Pedro, Don Diego, at Don Juan, at sa kanilang paglalakbay ay nasubok ang kanilang tapang, kabutihan, at pagtitiis.</p><p class="bu">Sa Adarna Kard, magtatagisan ng talino ang mga grupo gamit ang mga baraha ng tanong tungkol sa kuwento. Ibaba ang baraha na tugma sa kulay o simbolo ng nasa gitna, sagutin ang tanong nito para makakuha ng puntos, at gamitin ang mga action card para makalamang. Ang grupong may pinakamaraming puntos pagtunog ng oras ang mananalo.</p><button class="nx" onclick="introEnd()">Next ➤</button></div></div><div class="rod"></div></div>
 <div class="cl2 L"></div><div class="cl2 R"></div></div>
 <button id="cb" onclick="tc()" aria-label="Chat" style="position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:12;width:48px;height:48px;border-radius:50%;padding:0;font-size:22px;display:none;align-items:center;justify-content:center">💬<span id="cbd" style="position:absolute;top:-4px;right:-4px;background:#d6453d;color:#fff;border-radius:10px;font-size:11px;min-width:18px;height:18px;display:none;align-items:center;justify-content:center"></span></button>
 <div id="cp"><div class="chh"><b>💬 Chat</b><span id="chc"></span><button class="g" onclick="tc()">✕</button></div><div id="cl_"></div><div id="co_">Naka-off ang chat ngayon.</div><div class="row qe"><button onclick="snd('😀')">😀</button><button onclick="snd('👏')">👏</button><button onclick="snd('🔥')">🔥</button><button onclick="snd('😮')">😮</button><button onclick="snd('😂')">😂</button><button onclick="snd('❤️')">❤️</button></div><div class="row" style="flex-wrap:nowrap"><input id="ci_" maxlength="120" placeholder="Mag-message…" autocomplete="off" onkeydown="if(event.key==='Enter')snd()"><button onclick="snd()">➤</button></div></div>
@@ -339,18 +339,21 @@ let isk=0,isn=0;
 const sl=ms=>new Promise(r=>setTimeout(r,ms));
 const QU='<svg class="qu" viewBox="0 0 34 34"><defs><linearGradient id="qg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f4e7c3"/><stop offset="1" stop-color="#d89c2b"/></linearGradient></defs><path d="M3 31L7 24C10 14 20 4 31 3C28 14 19 24 10 27Z" fill="url(#qg)" stroke="#8a5a14" stroke-width="1"/><path d="M5 29L26 8" stroke="#8a5a14" stroke-width="1"/></svg>';
 function introEnd(){isk=1;const I=$("intro");if(!I)return;I.style.opacity=0;setTimeout(()=>I.remove(),800)}
-async function intro(snd){
- const I=$("intro"),nm=I.querySelector(".names");isn=snd;if(snd&&!ac())isn=0;
- I.querySelector(".sp").style.display="none";nm.style.display="block";$("isk").style.display="block";
+const SF=f=>{try{if(isn&&AC)f()}catch(e){}};
+async function typed(nm){
  const L=["Mga Manlilikha:","Jan Regalario","Max Cedric Jarabejo","Riannelle Batiao","Carl John Asperilla"];
  for(let i=0;i<L.length&&!isk;i++){const d=document.createElement("div");d.className="il"+(i?"":" t");const s=document.createElement("span");d.appendChild(s);d.insertAdjacentHTML("beforeend",QU);nm.appendChild(d);
-  for(const ch of L[i]){if(isk)return;s.textContent+=ch;if(isn&&ch!=" ")noise(AC.currentTime,.05+Math.random()*.04,.06,3000+Math.random()*3000,"bandpass");await sl(i?160+Math.random()*80:80)}
-  if(i<L.length-1)d.querySelector(".qu").remove();
-  if(isn)noise(AC.currentTime,.15,.05,6000,"highpass");await sl(i?1100:900)}
+  for(const ch of L[i]){if(isk)return;s.textContent+=ch;if(ch!=" ")SF(()=>noise(AC.currentTime,.05+Math.random()*.04,.06,3000+Math.random()*3000,"bandpass"));await sl(i?160+Math.random()*80:80)}
+  if(i<L.length-1){const q=d.querySelector(".qu");q&&q.remove()}
+  SF(()=>noise(AC.currentTime,.15,.05,6000,"highpass"));await sl(i?1100:900)}}
+async function intro(snd){
+ const I=$("intro"),nm=I.querySelector(".names");isn=snd;try{if(snd&&!ac())isn=0}catch(e){isn=0}
+ I.querySelector(".sp").style.display="none";nm.style.display="block";$("isk").style.display="block";
+ try{await typed(nm)}catch(e){}
  if(isk)return;await sl(1800);if(isk)return;
- I.classList.add("cv");if(isn)noise(AC.currentTime,1.3,.1,900,"lowpass");await sl(1700);if(isk)return;
- nm.style.display="none";const sc=I.querySelector(".scr");sc.style.display="flex";I.classList.add("tr");I.classList.remove("cv");I.classList.add("op");if(isn)noise(AC.currentTime,1.6,.09,1200,"lowpass");await sl(1000);if(isk)return;
- sc.classList.add("open");if(isn){noise(AC.currentTime,2.4,.05,5000,"highpass");setTimeout(()=>{if(isn&&!isk)[784,988,1175,1568].forEach((f,k)=>tone(f,AC.currentTime+k*.12,1.2,.08,"sine",SG))},2300)}
+ I.classList.add("cv");SF(()=>noise(AC.currentTime,1.3,.1,900,"lowpass"));await sl(1700);if(isk)return;
+ nm.style.display="none";const sc=I.querySelector(".scr");sc.style.display="flex";I.classList.add("tr");I.classList.remove("cv");I.classList.add("op");SF(()=>noise(AC.currentTime,1.6,.09,1200,"lowpass"));await sl(1000);if(isk)return;
+ sc.classList.add("open");SF(()=>{noise(AC.currentTime,2.4,.05,5000,"highpass");setTimeout(()=>SF(()=>{if(!isk)[784,988,1175,1568].forEach((f,k)=>tone(f,AC.currentTime+k*.12,1.2,.08,"sine",SG))}),2300)});
  await sl(2800);if(isk)return;I.querySelector(".nx").style.display="inline-block"}
 function conn(){if(ES)ES.close();if(ROOM){ES=new EventSource("/events?r="+ROOM);ES.onmessage=e=>{G=JSON.parse(e.data);fx();render()};ES.addEventListener("chat",e=>{CHT=JSON.parse(e.data);chatR()})}}
 function roomScreen(){app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn"><b>Room Code</b><p>Ang facilitator at lahat ng grupo ay maglalagay ng parehong code (hal. KLASE7A).</p><input id="rm" placeholder="KLASE7A" value="${ROOM}" maxlength="12"><button onclick="setRoom()">Pumasok</button></div><div class="pn"><b>Walang internet o iisang device lang?</b><p><button class="g" onclick="lstart()">📴 Isang device (offline)</button></p><small>Para gumana kahit walang signal sa iPhone: Share ▸ Add to Home Screen, at buksan ito nang isang beses na may internet.</small></div>`}
