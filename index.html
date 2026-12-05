@@ -85,7 +85,27 @@ input{background:#0008;color:#fff;border-color:#c9a24a99}button.g{background:rgb
 /* GUMAGALAW-OFF: patay muna ang gumagalaw na background; alisin ang bloke na ito sa susunod na update */
 #scene{inset:0;width:auto!important;height:auto!important;background-size:cover!important;background-position:30% center!important;animation:none!important;transform:none!important}
 #scene>*,#sky,#fb{display:none!important}
+#intro{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at center,#2b1c0e,#0f0a05);color:#ffe08a;display:flex;align-items:center;justify-content:center;font-family:"Snell Roundhand","Apple Chancery","Palatino Linotype",Palatino,Georgia,serif;overflow:hidden;transition:opacity .8s,background .6s}
+#intro.tr{background:rgba(10,6,2,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}#intro .is{display:none;text-align:center;padding:20px;width:100%;box-sizing:border-box}
+#isk{display:none;position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:5;background:rgba(0,0,0,.45);border:1px solid #c9a24a99;color:#f6ecd8;padding:8px 14px;font-size:14px}
+#intro .il{font-size:clamp(22px,6.2vw,40px);min-height:1.5em;margin:.35em 0;font-style:italic;text-shadow:0 0 14px rgba(255,200,90,.55)}#intro .il.t{font-size:clamp(18px,5vw,28px);color:#f7e6b5;letter-spacing:1px;font-style:normal}
+.qu{display:inline-block;width:34px;height:34px;vertical-align:-8px;margin-left:1px;transform-origin:3px 31px;animation:qw .22s ease-in-out infinite alternate}@keyframes qw{from{transform:rotate(-14deg)}to{transform:rotate(8deg)}}
+.cl2{position:absolute;top:0;bottom:0;width:58%;z-index:3;transition:transform 1.7s ease-in-out}
+.cl2.L{left:0;transform:translateX(-112%);background:radial-gradient(circle at 82% 22%,#fff 0 15%,transparent 16%),radial-gradient(circle at 62% 52%,#fff 0 19%,transparent 20%),radial-gradient(circle at 86% 80%,#fff 0 17%,transparent 18%),radial-gradient(circle at 30% 32%,#f2faff 0 16%,transparent 17%),radial-gradient(circle at 34% 78%,#f2faff 0 18%,transparent 19%),linear-gradient(180deg,#8fd0ff,#e6f5ff)}
+.cl2.R{right:0;transform:translateX(112%);background:radial-gradient(circle at 18% 28%,#fff 0 16%,transparent 17%),radial-gradient(circle at 38% 58%,#fff 0 19%,transparent 20%),radial-gradient(circle at 14% 84%,#fff 0 17%,transparent 18%),radial-gradient(circle at 70% 36%,#f2faff 0 16%,transparent 17%),radial-gradient(circle at 66% 80%,#f2faff 0 18%,transparent 19%),linear-gradient(180deg,#8fd0ff,#e6f5ff)}
+#intro.cv .cl2{transform:none}#intro.op .cl2.L{transform:translateX(-112%)}#intro.op .cl2.R{transform:translateX(112%)}
+.scr{display:none;flex-direction:column;align-items:center;width:min(88vw,420px);position:relative;z-index:2}
+.rod{width:calc(100% + 28px);height:24px;border-radius:12px;background:linear-gradient(#5a3410,#c4863a 45%,#5a3410);box-shadow:0 4px 10px #0007;z-index:2}
+.par{width:100%;max-height:0;overflow:hidden;transition:max-height 2.6s ease-in-out;background:linear-gradient(90deg,#d6b172,#f6e3b3 18%,#f6e3b3 82%,#d6b172);box-shadow:0 6px 18px #0006}
+.scr.open .par{max-height:380px}.pc{padding:30px 16px 26px;text-align:center;color:#5a3a1c}.bd{font-size:44px}
+.tt{font-size:clamp(34px,10vw,54px);font-weight:700;font-style:italic;margin:6px 0 18px;text-shadow:0 2px 0 #fff8,0 0 12px rgba(200,140,40,.5)}
+.nx{display:none;opacity:0;animation:nxin .9s ease forwards}@keyframes nxin{to{opacity:1}}
 </style></head><body>
+<div id="intro"><button id="isk" onclick="introEnd()">Laktawan ⏭</button>
+<div class="is sp" style="display:block"><h1>🦅 Adarna Kard</h1><p>May tunog ang pambungad.</p><button onclick="intro(1)">Pindutin para magsimula 🔊</button><p><button class="g" onclick="intro(0)">Walang tunog</button></p></div>
+<div class="is names"></div>
+<div class="scr"><div class="rod"></div><div class="par"><div class="pc"><div class="bd">🦅</div><div class="tt">Adarna Kard</div><button class="nx" onclick="introEnd()">Next ➤</button></div></div><div class="rod"></div></div>
+<div class="cl2 L"></div><div class="cl2 R"></div></div>
 <button id="cb" onclick="tc()" aria-label="Chat" style="position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:12;width:48px;height:48px;border-radius:50%;padding:0;font-size:22px;display:none;align-items:center;justify-content:center">💬<span id="cbd" style="position:absolute;top:-4px;right:-4px;background:#d6453d;color:#fff;border-radius:10px;font-size:11px;min-width:18px;height:18px;display:none;align-items:center;justify-content:center"></span></button>
 <div id="cp"><div class="chh"><b>💬 Chat</b><span id="chc"></span><button class="g" onclick="tc()">✕</button></div><div id="cl_"></div><div id="co_">Naka-off ang chat ngayon.</div><div class="row qe"><button onclick="snd('😀')">😀</button><button onclick="snd('👏')">👏</button><button onclick="snd('🔥')">🔥</button><button onclick="snd('😮')">😮</button><button onclick="snd('😂')">😂</button><button onclick="snd('❤️')">❤️</button></div><div class="row" style="flex-wrap:nowrap"><input id="ci_" maxlength="120" placeholder="Mag-message…" autocomplete="off" onkeydown="if(event.key==='Enter')snd()"><button onclick="snd()">➤</button></div></div>
 <div id="scene"><div class="glow"></div><div class="wf"></div><div class="mist"></div><i class="sp" style="left:64%;top:78%"></i><i class="sp" style="left:70%;top:84%;animation-delay:-.6s"></i><i class="sp" style="left:76%;top:79%;animation-delay:-1.1s"></i><i class="sp" style="left:83%;top:86%;animation-delay:-.3s"></i><i class="sp" style="left:90%;top:80%;animation-delay:-1.4s"></i><i class="sp" style="left:88%;top:9%;animation-delay:-.8s"></i><i class="sp" style="left:93%;top:18%;animation-delay:-.2s"></i></div>
@@ -288,7 +308,7 @@ const CH=[[130.8,261.6,329.6,392,523.3,392,329.6,261.6],[110,220,261.6,329.6,440
 function ac(){if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;AC=new A();MG=AC.createGain();MG.gain.value=.65;MG.connect(AC.destination);SG=AC.createGain();SG.gain.value=1;SG.connect(AC.destination)}if(AC.state=="suspended")AC.resume();return AC}
 function tone(f,t,d,v,ty,out){const g=AC.createGain(),o=AC.createOscillator();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)}
 const PR=[[130.8,[261.6,329.6,392]],[98,[246.9,293.7,392]],[110,[220,261.6,329.6]],[87.3,[261.6,349.2,440]],[130.8,[261.6,329.6,392]],[98,[246.9,293.7,392]],[87.3,[261.6,349.2,440]],[98,[246.9,293.7,392]]];let NB=null;
-function noise(t,d,v,f,ty){if(!NB){NB=AC.createBuffer(1,Math.floor(AC.sampleRate*.5),AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=ty;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t);s.stop(t+d+.02)}
+function noise(t,d,v,f,ty){if(!NB){NB=AC.createBuffer(1,Math.floor(AC.sampleRate*.5),AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;fl.type=ty;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t);s.stop(t+d+.02)}
 function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.14);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.0005,t+.18);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.2)}
 function pluck(f,t,d,v){tone(f,t,d,v,"triangle",MG);tone(f*2,t,d*.5,v*.3,"sine",MG)}
 function sched(){while(nt<AC.currentTime+.7){const c=PR[bar%8];
@@ -315,12 +335,30 @@ function tc(){cop=!cop;$("cp").style.display=cop?"flex":"none";chatR();if(cop)$(
 function snd(q){const i=$("ci_"),t=(q||i.value).trim();if(!t||(CHT.off&&!host()))return;const n=host()?"Host":(G&&G.pl&&G.pl[seat]?G.pl[seat].n:"Grupo "+(seat+1));
  fetch("/chat?r="+ROOM,{method:"POST",body:JSON.stringify({n,t})}).catch(()=>{});i.value=""}
 function cc(a){fetch("/chatctl?r="+ROOM,{method:"POST",body:JSON.stringify({a})}).catch(()=>{})}
+let isk=0,isn=0;
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+const QU='<svg class="qu" viewBox="0 0 34 34"><defs><linearGradient id="qg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f4e7c3"/><stop offset="1" stop-color="#d89c2b"/></linearGradient></defs><path d="M3 31L7 24C10 14 20 4 31 3C28 14 19 24 10 27Z" fill="url(#qg)" stroke="#8a5a14" stroke-width="1"/><path d="M5 29L26 8" stroke="#8a5a14" stroke-width="1"/></svg>';
+function introEnd(){isk=1;const I=$("intro");if(!I)return;I.style.opacity=0;setTimeout(()=>I.remove(),800)}
+async function intro(snd){
+ const I=$("intro"),nm=I.querySelector(".names");isn=snd;if(snd&&!ac())isn=0;
+ I.querySelector(".sp").style.display="none";nm.style.display="block";$("isk").style.display="block";
+ const L=["Mga Manlilikha:","Jan Regalario","Max Cedric Jarabejo","Riannelle Batiao","Carl John Asperilla"];
+ for(let i=0;i<L.length&&!isk;i++){const d=document.createElement("div");d.className="il"+(i?"":" t");const s=document.createElement("span");d.appendChild(s);d.insertAdjacentHTML("beforeend",QU);nm.appendChild(d);
+  for(const ch of L[i]){if(isk)return;s.textContent+=ch;if(isn&&ch!=" ")noise(AC.currentTime,.05+Math.random()*.04,.06,3000+Math.random()*3000,"bandpass");await sl(i?160+Math.random()*80:80)}
+  if(i<L.length-1)d.querySelector(".qu").remove();
+  if(isn)noise(AC.currentTime,.15,.05,6000,"highpass");await sl(i?1100:900)}
+ if(isk)return;await sl(1800);if(isk)return;
+ I.classList.add("cv");if(isn)noise(AC.currentTime,1.3,.1,900,"lowpass");await sl(1700);if(isk)return;
+ nm.style.display="none";const sc=I.querySelector(".scr");sc.style.display="flex";I.classList.add("tr");I.classList.remove("cv");I.classList.add("op");if(isn)noise(AC.currentTime,1.6,.09,1200,"lowpass");await sl(1000);if(isk)return;
+ sc.classList.add("open");if(isn){noise(AC.currentTime,2.4,.05,5000,"highpass");setTimeout(()=>{if(isn&&!isk)[784,988,1175,1568].forEach((f,k)=>tone(f,AC.currentTime+k*.12,1.2,.08,"sine",SG))},2300)}
+ await sl(2800);if(isk)return;I.querySelector(".nx").style.display="inline-block"}
 function conn(){if(ES)ES.close();if(ROOM){ES=new EventSource("/events?r="+ROOM);ES.onmessage=e=>{G=JSON.parse(e.data);fx();render()};ES.addEventListener("chat",e=>{CHT=JSON.parse(e.data);chatR()})}}
 function roomScreen(){app.innerHTML=`<h1>🦅 Adarna Kard</h1><div class="pn"><b>Room Code</b><p>Ang facilitator at lahat ng grupo ay maglalagay ng parehong code (hal. KLASE7A).</p><input id="rm" placeholder="KLASE7A" value="${ROOM}" maxlength="12"><button onclick="setRoom()">Pumasok</button></div><div class="pn"><b>Walang internet o iisang device lang?</b><p><button class="g" onclick="lstart()">📴 Isang device (offline)</button></p><small>Para gumana kahit walang signal sa iPhone: Share ▸ Add to Home Screen, at buksan ito nang isang beses na may internet.</small></div>`}
 function setRoom(){const v=$("rm").value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);if(!v)return;ROOM=v;try{localStorage.setItem("room",v)}catch(e){}G=null;role=null;seat=-1;try{sessionStorage.removeItem("r")}catch(e){}conn();render()}
 (function(){function sc(){const s=$("scene"),H=Math.max(innerHeight,innerWidth/1.5),W=H*1.5;s.style.width=W+"px";s.style.height=H+"px";s.style.setProperty("--pan",Math.min(0,innerWidth-W)+"px")}
  addEventListener("resize",sc);sc();const k=$("sky"),cl=["#4caf50","#7cb342","#2e7d32","#9ccc65"];
  for(let i=0;i<12;i++){const l=document.createElement("i");l.className="lf";l.style.left=(Math.random()*100)+"%";l.style.animationDuration=(9+Math.random()*9)+"s";l.style.animationDelay=(-Math.random()*18)+"s";l.style.background=cl[i%4];k.appendChild(l)}})();
+if(/[?&]skip/.test(location.search)){const I=$("intro");I&&I.remove()}
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 conn();
 render();
